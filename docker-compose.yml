@@ -1,0 +1,15 @@
+services:
+  translator:
+    build: .
+    # distroless:nonroot だとホストの ADC(0600) を読めず permission denied になりがちなので、
+    # ホストと同じ UID/GID で起動して読めるようにする（必要に応じて .env に LOCAL_UID/LOCAL_GID を設定）
+    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # gcloud auth application-default login で生成した ADC を使う
+      GOOGLE_APPLICATION_CREDENTIALS: /tmp/adc.json
+    volumes:
+      # ホストの gcloud 認証情報をリードオンリーでマウント
+      - ${HOME}/.config/gcloud/application_default_credentials.json:/tmp/adc.json:ro
